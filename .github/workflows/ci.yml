@@ -27,6 +27,11 @@ jobs:
           --health-retries 10
     env:
       ANKARI_TEST_DATABASE_URL: postgresql://ankari_ci:ci-${{ github.run_id }}-${{ github.run_attempt }}@localhost:5432/ankari_test
+      # Throwaway admin settings (no real secret): the migration and seed CLIs load the full config.
+      # The hash is argon2id of the fixed test password in apps/api/test/admin-fixtures.ts.
+      ANKARI_ADMIN_EMAIL: admin@ankari.test
+      ANKARI_ADMIN_PASSWORD_HASH: "$argon2id$v=19$m=65536,t=3,p=4$1i6fgOnWrCp0Qea+fOXDBQ$/tPmyFrPYZQK0Ota4H0sUJ3ApBsmM3YcxSFzqSU/yM4"
+      ANKARI_AUTH_SECRET: ci-only-auth-secret-at-least-32-characters-long
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
