@@ -69,10 +69,8 @@ Requisitos: Node.js 24, pnpm 12.9.1 y Docker (solo para PostgreSQL local).
 ```bash
 pnpm install
 
-# PostgreSQL local
-docker run -d --name ankari-postgres -p 5432:5432 \
-  -e POSTGRES_USER=ankari -e POSTGRES_PASSWORD=ankari -e POSTGRES_DB=ankari \
-  postgres:16-alpine
+# PostgreSQL local (docker-compose.yml en la raíz; datos en un volumen)
+docker compose up -d
 
 # Compilar contratos (el web y la API consumen el dist)
 pnpm --filter @ankari/contracts build
