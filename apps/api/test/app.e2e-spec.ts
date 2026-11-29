@@ -218,7 +218,7 @@ describe.runIf(dbTestsEnabled())("Ankari API (PostgreSQL)", () => {
   describe("seed", () => {
     it("is idempotent and keeps later edits", async () => {
       await dataSource.query(
-        "UPDATE products SET price = 999 WHERE slug = 'tarta-de-chocolate'",
+        "UPDATE products SET price = 299 WHERE slug = 'tarta-de-chocolate'",
       );
       const again = await seedCatalog(dataSource);
       expect(again).toEqual({ categories: 0, occasions: 0, products: 0 });
@@ -227,7 +227,7 @@ describe.runIf(dbTestsEnabled())("Ankari API (PostgreSQL)", () => {
       const res = await http()
         .get("/api/products/tarta-de-chocolate")
         .expect(200);
-      expect(res.body.price).toBe(999);
+      expect(res.body.price).toBe(299);
     });
   });
 });
