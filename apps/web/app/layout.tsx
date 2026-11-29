@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ankari Food | Cocina y repostería artesanal",
     description: site.description,
-    locale: "es_MX",
+    locale: "es_PE",
     siteName: site.name,
     type: "website",
   },

@@ -12,26 +12,32 @@ import {
   TruckIcon,
   WhatsappIcon,
 } from "@/components/icons";
+import { OrderRequestForm } from "@/components/order-request-form";
 import {
   categoryName,
   discountPercent,
   formatPrice,
-  getProduct,
   getRelatedProducts,
   occasionName,
-  products,
 } from "@/lib/catalog";
+import {
+  getCategories,
+  getOccasions,
+  getProduct,
+  getProducts,
+} from "@/lib/data";
 import { site, whatsappLink } from "@/lib/site";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-// El catálogo es pequeño y estático: la ruta puede bloquear en lugar de
+// El catálogo es pequeño y se cachea: la ruta puede bloquear en lugar de
 // requerir un shell instantáneo con Suspense.
 export const instant = false;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const products = await getProducts();
   return products.map((product) => ({ slug: product.slug }));
 }
 
@@ -39,7 +45,7 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
 
   if (!product) {
     return { title: "Pieza no encontrada" };
@@ -48,24 +54,38 @@ export async function generateMetadata({
   return {
     title: product.name,
     description: product.description,
+    alternates: { canonical: `/menu/${product.slug}` },
     openGraph: {
       title: `${product.name} | ${site.name}`,
       description: product.description,
+      type: "website",
+      url: `/menu/${product.slug}`,
       images: [{ alt: product.name, url: product.images[0] }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | ${site.name}`,
+      description: product.description,
+      images: [product.images[0]],
     },
   };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const [product, products, categories, occasions] = await Promise.all([
+    getProduct(slug),
+    getProducts(),
+    getCategories(),
+    getOccasions(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
   const discount = discountPercent(product);
-  const related = getRelatedProducts(product, 4);
+  const related = getRelatedProducts(products, product, 4);
   const href = whatsappLink(
     `Hola Ankari, me interesa ${product.name} (${formatPrice(product.price)}). ¿Está disponible?`,
   );
@@ -88,7 +108,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           className="transition-colors hover:text-cacao"
           href={`/menu#${product.category}`}
         >
-          {categoryName(product.category)}
+          {categoryName(categories, product.category)}
         </Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="text-cacao">
@@ -108,7 +128,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
             <div className="flex flex-wrap items-center gap-2">
               <span className="chip border border-cacao/15 text-cacao-2">
-                {categoryName(product.category)}
+                {categoryName(categories, product.category)}
               </span>
               {discount > 0 ? (
                 <span className="chip bg-clay text-cream">-{discount}%</span>
@@ -156,6 +176,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </Link>
             </div>
 
+            <div className="mt-6">
+              <OrderRequestForm
+                productName={product.name}
+                productSlug={product.slug}
+              />
+            </div>
+
             <ul className="mt-7 grid gap-3 border-y border-line py-5 text-[0.8125rem] text-cacao-2">
               <li className="flex items-center gap-3">
                 <ClockIcon className="h-4 w-4 shrink-0 text-clay-deep" />
@@ -186,7 +213,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           detail={product.detail}
           includes={product.includes}
           notes={product.notes}
-          occasions={product.occasions.map(occasionName)}
+          occasions={product.occasions.map((id) => occasionName(occasions, id))}
           unit={product.unit}
         />
       </section>

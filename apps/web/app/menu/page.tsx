@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MenuExplorer } from "@/components/menu-explorer";
 import { MenuHero } from "@/components/menu-hero";
 import { OrderCta } from "@/components/order-cta";
-import { categories } from "@/lib/catalog";
+import { getCategories, getOccasions, getProducts } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "El menú",
@@ -10,7 +10,13 @@ export const metadata: Metadata = {
     "Explora comidas, postres y arreglos por encargo en Ankari Food. Busca por antojo, filtra por categoría y pide por WhatsApp.",
 };
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const [categories, occasions, products] = await Promise.all([
+    getCategories(),
+    getOccasions(),
+    getProducts(),
+  ]);
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-line/70">
@@ -24,7 +30,11 @@ export default function MenuPage() {
         </div>
       </section>
 
-      <MenuExplorer />
+      <MenuExplorer
+        categories={categories}
+        occasions={occasions}
+        products={products}
+      />
       <OrderCta />
     </>
   );

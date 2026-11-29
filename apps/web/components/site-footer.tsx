@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { navItems, site, whatsappLink } from "@/lib/site";
-import { WhatsappIcon } from "./icons";
+import { InstagramIcon, WhatsappIcon } from "./icons";
 import { Wordmark } from "./wordmark";
 
 export function SiteFooter() {
@@ -47,6 +47,14 @@ export function SiteFooter() {
                   {site.phoneDisplay}
                 </a>
               </li>
+              <li>
+                <a
+                  className="underline-offset-4 transition-colors hover:text-cacao hover:underline"
+                  href={`mailto:${site.email}`}
+                >
+                  {site.email}
+                </a>
+              </li>
               <li className="max-w-[26ch] text-cacao-3">{site.hours}</li>
             </ul>
           </div>
@@ -63,6 +71,17 @@ export function SiteFooter() {
                 >
                   <WhatsappIcon className="h-4 w-4" />
                   WhatsApp
+                </a>
+              </li>
+              <li>
+                <a
+                  className="inline-flex items-center gap-2 underline-offset-4 transition-colors hover:text-cacao hover:underline"
+                  href={site.instagramUrl}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                  {site.instagramHandle}
                 </a>
               </li>
             </ul>
