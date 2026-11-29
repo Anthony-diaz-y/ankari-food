@@ -6,27 +6,32 @@ REST API of Ankari Food (NestJS 12, TypeORM, PostgreSQL). Serves the catalog, st
 
 Set these variables in the environment or in a local `.env` file (never commit it).
 
-| Variable                   | Default                 | Purpose                                            |
-| -------------------------- | ----------------------- | -------------------------------------------------- |
-| `ANKARI_DATABASE_URL`      | required                | PostgreSQL connection URL                          |
-| `ANKARI_DATABASE_SSL`      | `false`                 | `true` for Neon and other managed databases        |
-| `ANKARI_CORS_ORIGINS`      | `http://localhost:3000` | Comma-separated allowed origins                    |
-| `ANKARI_WHATSAPP_NUMBER`   | `51940343901`           | Shop number used in the `wa.me` link (digits only) |
-| `ANKARI_ORDERS_RATE_LIMIT` | `5`                     | `POST /api/orders` per IP per minute               |
-| `PORT`                     | `3001`                  | HTTP port                                          |
+| Variable                   | Default                 | Purpose                                                                         |
+| -------------------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `ANKARI_DATABASE_URL`      | required                | PostgreSQL connection URL                                                       |
+| `ANKARI_DATABASE_SSL`      | `false`                 | `true` for Neon and other managed databases; TLS certificates are then verified |
+| `ANKARI_CORS_ORIGINS`      | `http://localhost:3000` | Comma-separated allowed origins                                                 |
+| `ANKARI_WHATSAPP_NUMBER`   | `51940343901`           | Shop number used in the `wa.me` link (digits only)                              |
+| `ANKARI_ORDERS_RATE_LIMIT` | `5`                     | `POST /api/orders` per IP per minute                                            |
+| `PORT`                     | `3001`                  | HTTP port                                                                       |
 
-Admin and uploads (the migration and seed CLIs load the full configuration too, so set these everywhere the API or its CLIs run):
+The migration and seed CLIs need **only** `ANKARI_DATABASE_URL` and `ANKARI_DATABASE_SSL`. The admin and upload variables below are required by the API itself, not by the CLIs.
 
-| Variable                       | Default  | Purpose                                                                                        |
-| ------------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
-| `ANKARI_ADMIN_EMAIL`           | required | The single admin's e-mail (compared case-insensitively)                                        |
-| `ANKARI_ADMIN_PASSWORD_HASH`   | required | argon2id hash of the admin password (see below); never the plain password                      |
-| `ANKARI_AUTH_SECRET`           | required | At least 32 random characters; signs session tokens. Changing it logs everyone out             |
-| `ANKARI_AUTH_TTL_HOURS`        | `8`      | Session length, 1 to 168                                                                       |
-| `ANKARI_LOGIN_RATE_LIMIT`      | `5`      | `POST /api/admin/auth/login` per IP per minute                                                 |
-| `ANKARI_CLOUDINARY_CLOUD_NAME` | unset    | Cloudinary cloud name                                                                          |
-| `ANKARI_CLOUDINARY_API_KEY`    | unset    | Cloudinary API key                                                                             |
-| `ANKARI_CLOUDINARY_API_SECRET` | unset    | Cloudinary API secret. The three Cloudinary variables are all-or-none; startup fails otherwise |
+When `ANKARI_DATABASE_SSL=true` the connection uses TLS **with certificate verification** (Neon certificates come from a public CA).
+
+Admin and uploads:
+
+| Variable                       | Default  | Purpose                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ANKARI_ADMIN_EMAIL`           | required | The single admin's e-mail (compared case-insensitively)                                                                                                                                                                                                                                                |
+| `ANKARI_ADMIN_PASSWORD_HASH`   | required | argon2id hash of the admin password (see below); never the plain password                                                                                                                                                                                                                              |
+| `ANKARI_AUTH_SECRET`           | required | At least 32 random characters; signs session tokens. Changing it logs everyone out                                                                                                                                                                                                                     |
+| `ANKARI_AUTH_TTL_HOURS`        | `8`      | Session length, 1 to 168                                                                                                                                                                                                                                                                               |
+| `ANKARI_LOGIN_RATE_LIMIT`      | `5`      | `POST /api/admin/auth/login` per IP per minute                                                                                                                                                                                                                                                         |
+| `ANKARI_BFF_SECRET`            | unset    | Optional, at least 32 characters. Shared with the web (BFF). When set, the login throttle trusts `x-ankari-client-ip` only together with a matching `x-ankari-bff-key` header; otherwise it keys on the socket IP (behind the BFF that is the Vercel egress IP, so one client could lock everyone out) |
+| `ANKARI_CLOUDINARY_CLOUD_NAME` | unset    | Cloudinary cloud name                                                                                                                                                                                                                                                                                  |
+| `ANKARI_CLOUDINARY_API_KEY`    | unset    | Cloudinary API key                                                                                                                                                                                                                                                                                     |
+| `ANKARI_CLOUDINARY_API_SECRET` | unset    | Cloudinary API secret. The three Cloudinary variables are all-or-none; startup fails otherwise                                                                                                                                                                                                         |
 
 Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 

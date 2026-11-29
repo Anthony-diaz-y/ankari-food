@@ -24,8 +24,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 ### Con la API
 
 El catálogo y el formulario de pedido hablan con `apps/api`. Levanta la API
-(puerto 3001 por defecto) y define las variables de entorno del web (copia
-`.env.example` a `.env.local`):
+(puerto 3001 por defecto) y define las variables de entorno del web en
+`apps/web/.env.local` (no se versiona):
 
 - `NEXT_PUBLIC_API_URL` — URL base de la API con prefijo, p. ej.
   `http://localhost:3001/api`.
@@ -55,8 +55,21 @@ estado, paginación, cambio de estado, enlace `wa.me` al cliente).
 - `NEXT_PUBLIC_API_URL` — se usa como respaldo si `ANKARI_API_URL` no existe
   (y es la que lee el catálogo público).
 
-El build no necesita ninguna de las dos: las páginas del panel se renderizan por
+- `ANKARI_BFF_SECRET` — **solo servidor**, mismo valor que en la API (mínimo
+  32 caracteres). El web lo envía en `x-ankari-bff-key` junto con la IP real del
+  cliente (`x-ankari-client-ip`) para que el límite de intentos de login de la
+  API no cuente a todos los visitantes como la IP de Vercel. Es opcional en
+  local.
+
+El build no necesita ninguna de las tres: las páginas del panel se renderizan por
 petición.
+
+## Despliegue
+
+El sitio se publica en Vercel (Root Directory `apps/web`) junto con la API en
+Render y la base en Neon. Los pasos, las variables y la lista de verificación
+están en [`DEPLOYMENT.md`](../../DEPLOYMENT.md); `vercel.json` fija los
+comandos de instalación y build del monorepo.
 
 ### Cómo funciona la autenticación
 
