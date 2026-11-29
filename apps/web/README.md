@@ -41,6 +41,51 @@ En ese modo el formulario de pedido no puede enviarse y ofrece el enlace directo
 a WhatsApp. Las lecturas del catálogo se cachean (`"use cache"`, etiqueta
 `catalog`): horas con datos de la API y minutos cuando se usó el fallback.
 
+## Panel de administración
+
+Ruta `/admin` (noindex, excluida en `robots.txt`). Permite gestionar sin tocar
+código: productos (crear, editar, activar/desactivar, imágenes), las tres
+categorías (nombre, descripción, imagen) y las solicitudes de pedido (filtro por
+estado, paginación, cambio de estado, enlace `wa.me` al cliente).
+
+### Variables de entorno
+
+- `ANKARI_API_URL` — URL base de la API con prefijo (p. ej.
+  `http://localhost:3001/api`), **solo servidor**. Es la que usa el panel.
+- `NEXT_PUBLIC_API_URL` — se usa como respaldo si `ANKARI_API_URL` no existe
+  (y es la que lee el catálogo público).
+
+El build no necesita ninguna de las dos: las páginas del panel se renderizan por
+petición.
+
+### Cómo funciona la autenticación
+
+El web actúa como BFF: el token de la API nunca llega al JavaScript del
+navegador.
+
+1. `/admin/login` envía correo y contraseña a una server action, que llama a
+   `POST /admin/auth/login` y guarda el token en una cookie `httpOnly`,
+   `SameSite=Lax` (y `Secure` en producción) en el dominio del web, con
+   vigencia hasta `expiresAt`.
+2. `proxy.ts` redirige a `/admin/login` cualquier `/admin/*` sin cookie; las
+   páginas vuelven a comprobarla en el servidor y la API valida el token en
+   cada llamada (`lib/admin-api.ts`, `Authorization: Bearer`).
+3. Si la API responde 401 (token vencido o inválido) se limpia la cookie y se
+   redirige al login. "Cerrar sesión" borra la cookie.
+
+### Imágenes (Cloudinary)
+
+El navegador sube la foto directo a Cloudinary con una firma que pide el
+servidor (`POST /admin/uploads/signature`) y guarda el `secure_url`. Si la API
+responde 503 (Cloudinary sin configurar) el formulario lo avisa y permite pegar
+la URL de una imagen. Las imágenes de `res.cloudinary.com` están permitidas en
+`next.config.ts`.
+
+### Caché
+
+Toda mutación del catálogo (productos y categorías) llama a
+`updateTag("catalog")`, de modo que el sitio público se actualiza al instante.
+
 ## Verificación
 
 ```bash
@@ -60,6 +105,8 @@ pnpm --filter @ankari/web build
   disponible.
 - `lib/api.ts` / `lib/data.ts` — lectores tipados (validados con
   `@ankari/contracts`) y su versión cacheada.
+- `lib/admin-*.ts`, `lib/cloudinary-upload.ts` — cliente servidor del panel,
+  errores, mapeo formulario ⇄ producto y subida a Cloudinary (con tests).
 - `lib/menu-filters.ts` — lógica pura de filtros, orden y búsqueda (con tests).
 - `public/images/` — fotografías del catálogo de respaldo.
 - `app/globals.css` — tokens de color, tipografía, animaciones y estilos base.
