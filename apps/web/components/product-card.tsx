@@ -1,9 +1,5 @@
 import Link from "next/link";
-import {
-  discountPercent,
-  formatPrice,
-  type Product,
-} from "@/lib/catalog";
+import { discountPercent, formatPrice, type Product } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/site";
 import { WhatsappIcon } from "./icons";
 import { ProductCarousel } from "./product-carousel";

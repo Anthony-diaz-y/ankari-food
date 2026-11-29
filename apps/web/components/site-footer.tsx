@@ -70,9 +70,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-[0.68rem] text-cacao-3 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © 2026 {site.name}. Todos los derechos reservados.
-          </p>
+          <p>© 2026 {site.name}. Todos los derechos reservados.</p>
           <p>Hecho en {site.city}.</p>
         </div>
       </div>

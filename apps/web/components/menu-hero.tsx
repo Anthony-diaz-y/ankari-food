@@ -132,9 +132,7 @@ export function MenuHero({ categories }: { categories: Category[] }) {
                         ? { transform: "scaleX(1)" }
                         : {
                             animation: `carousel-progress ${INTERVAL}ms linear forwards`,
-                            animationPlayState: autoplay
-                              ? "running"
-                              : "paused",
+                            animationPlayState: autoplay ? "running" : "paused",
                           }
                     }
                   />

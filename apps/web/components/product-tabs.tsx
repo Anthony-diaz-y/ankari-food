@@ -29,10 +29,11 @@ export function ProductTabs({
   const [active, setActive] = useState<TabId>("descripcion");
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (
-      !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
-    ) {
+  const onKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) {
       return;
     }
 

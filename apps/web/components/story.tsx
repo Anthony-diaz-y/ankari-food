@@ -62,10 +62,10 @@ export function Story() {
 
           <div className="mt-6 max-w-[52ch] space-y-4 text-pretty text-sm leading-[1.8] text-cream/75 sm:text-[0.95rem]">
             <p>
-              Ankari empezó con una tarta de cumpleaños y una cocina prestada. La
-              idea era sencilla: cocinar como en casa, pero con el cuidado de un
-              taller. Con los años llegaron los encargos, las mesas dulces y las
-              cajas que viajan a otras mesas.
+              Ankari empezó con una tarta de cumpleaños y una cocina prestada.
+              La idea era sencilla: cocinar como en casa, pero con el cuidado de
+              un taller. Con los años llegaron los encargos, las mesas dulces y
+              las cajas que viajan a otras mesas.
             </p>
             <p>
               Trabajamos con fruta de temporada, mantequilla de verdad y recetas

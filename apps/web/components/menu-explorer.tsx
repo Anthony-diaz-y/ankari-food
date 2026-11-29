@@ -277,9 +277,8 @@ export function MenuExplorer() {
               <FilterChip
                 active={category === item.id}
                 count={
-                  products.filter(
-                    (product) => product.category === item.id,
-                  ).length
+                  products.filter((product) => product.category === item.id)
+                    .length
                 }
                 key={item.id}
                 label={item.name}
@@ -365,8 +364,8 @@ export function MenuExplorer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-[54ch] text-xs leading-relaxed text-cacao-3">
-            Los precios cambian según temporada y tamaño. Cada pedido se confirma
-            por WhatsApp antes de entrar a la cocina.
+            Los precios cambian según temporada y tamaño. Cada pedido se
+            confirma por WhatsApp antes de entrar a la cocina.
           </p>
           <a
             className="btn btn-outline w-full sm:w-auto"

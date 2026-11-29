@@ -1,11 +1,7 @@
 export type CategoryId = "comidas" | "postres" | "arreglos";
 
 export type OccasionId =
-  | "regalo"
-  | "cumpleanos"
-  | "celebracion"
-  | "compartir"
-  | "desayuno";
+  "regalo" | "cumpleanos" | "celebracion" | "compartir" | "desayuno";
 
 export type Category = {
   id: CategoryId;
@@ -98,7 +94,11 @@ export const products: Product[] = [
     price: 180,
     comparePrice: 210,
     unit: "para 2 personas",
-    images: ["/images/lasagna.jpg", "/images/story.jpg", "/images/cat-comidas.jpg"],
+    images: [
+      "/images/lasagna.jpg",
+      "/images/story.jpg",
+      "/images/cat-comidas.jpg",
+    ],
     occasions: ["compartir", "celebracion"],
     favorite: true,
   },
@@ -107,8 +107,7 @@ export const products: Product[] = [
     slug: "carne-a-la-parrilla",
     name: "Carne a la parrilla",
     category: "comidas",
-    description:
-      "Corte del día con papas rústicas y chimichurri fresco.",
+    description: "Corte del día con papas rústicas y chimichurri fresco.",
     detail:
       "Corte del día marinado en hierbas y sellado a la parrilla. Se entrega con papas rústicas doradas y chimichurri preparado en casa, listo para emplatar.",
     includes: [
@@ -125,7 +124,11 @@ export const products: Product[] = [
     price: 260,
     comparePrice: 290,
     unit: "para 2 personas",
-    images: ["/images/pollo.jpg", "/images/cat-comidas.jpg", "/images/story.jpg"],
+    images: [
+      "/images/pollo.jpg",
+      "/images/cat-comidas.jpg",
+      "/images/story.jpg",
+    ],
     occasions: ["compartir", "celebracion"],
   },
   {
@@ -133,8 +136,7 @@ export const products: Product[] = [
     slug: "bowl-de-temporada",
     name: "Bowl de temporada",
     category: "comidas",
-    description:
-      "Vegetales asados, garbanzo y aderezo cremoso de hierbas.",
+    description: "Vegetales asados, garbanzo y aderezo cremoso de hierbas.",
     detail:
       "Un bowl generoso con vegetales de temporada asados al horno, garbanzos crocantes, hojas verdes y aderezo cremoso de hierbas. Una opción ligera que también funciona como entrada para compartir.",
     includes: [
@@ -151,7 +153,11 @@ export const products: Product[] = [
     price: 150,
     comparePrice: 175,
     unit: "porción individual",
-    images: ["/images/bowl.jpg", "/images/story.jpg", "/images/cat-comidas.jpg"],
+    images: [
+      "/images/bowl.jpg",
+      "/images/story.jpg",
+      "/images/cat-comidas.jpg",
+    ],
     occasions: ["compartir"],
   },
   {
@@ -159,8 +165,7 @@ export const products: Product[] = [
     slug: "tarta-de-chocolate",
     name: "Tarta de chocolate",
     category: "postres",
-    description:
-      "Bizcocho húmedo, ganache brillante y un toque de sal de mar.",
+    description: "Bizcocho húmedo, ganache brillante y un toque de sal de mar.",
     detail:
       "Bizcocho de cacao intenso, húmedo y sin excesos de azúcar, cubierto con ganache brillante de chocolate 70% y un hilo de sal de mar que afina el dulzor.",
     includes: [
@@ -177,7 +182,11 @@ export const products: Product[] = [
     price: 280,
     comparePrice: 320,
     unit: "8 porciones",
-    images: ["/images/tarta-chocolate.jpg", "/images/hero.jpg", "/images/cat-postres.jpg"],
+    images: [
+      "/images/tarta-chocolate.jpg",
+      "/images/hero.jpg",
+      "/images/cat-postres.jpg",
+    ],
     occasions: ["cumpleanos", "celebracion", "regalo"],
     favorite: true,
   },
@@ -186,8 +195,7 @@ export const products: Product[] = [
     slug: "tarta-de-frutos-rojos",
     name: "Tarta de frutos rojos",
     category: "postres",
-    description:
-      "Vainilla, crema batida y fruta fresca de temporada.",
+    description: "Vainilla, crema batida y fruta fresca de temporada.",
     detail:
       "Bizcocho de vainilla con crema batida ligeramente endulzada y frutos rojos frescos de temporada. La tarta que siempre funciona para cumpleaños y mesas dulces.",
     includes: [
@@ -204,7 +212,11 @@ export const products: Product[] = [
     price: 320,
     comparePrice: 360,
     unit: "10 porciones",
-    images: ["/images/cheesecake.jpg", "/images/hero.jpg", "/images/cat-postres.jpg"],
+    images: [
+      "/images/cheesecake.jpg",
+      "/images/hero.jpg",
+      "/images/cat-postres.jpg",
+    ],
     occasions: ["cumpleanos", "celebracion"],
   },
   {
@@ -212,8 +224,7 @@ export const products: Product[] = [
     slug: "galletas-de-chocolate",
     name: "Galletas de chocolate",
     category: "postres",
-    description:
-      "Mantequilla, chocolate 70% y sal de mar. Recién horneadas.",
+    description: "Mantequilla, chocolate 70% y sal de mar. Recién horneadas.",
     detail:
       "Galletas de mantequilla con trozos de chocolate 70% y una pizca de sal de mar. Se hornean el mismo día de la entrega para que lleguen con el centro todavía tierno.",
     includes: [
@@ -230,7 +241,11 @@ export const products: Product[] = [
     price: 120,
     comparePrice: 140,
     unit: "docena",
-    images: ["/images/galletas.jpg", "/images/tarta-chocolate.jpg", "/images/cat-postres.jpg"],
+    images: [
+      "/images/galletas.jpg",
+      "/images/tarta-chocolate.jpg",
+      "/images/cat-postres.jpg",
+    ],
     occasions: ["regalo", "compartir", "cumpleanos"],
   },
   {
@@ -238,8 +253,7 @@ export const products: Product[] = [
     slug: "panna-cotta-de-fresa",
     name: "Panna cotta de fresa",
     category: "postres",
-    description:
-      "Crema de vainilla con fresas maceradas y un hilo de miel.",
+    description: "Crema de vainilla con fresas maceradas y un hilo de miel.",
     detail:
       "Crema de vainilla sedosa y apenas dulce, coronada con fresas maceradas en su jugo y un hilo de miel de la casa. Se entrega en vaso individual listo para servir.",
     includes: [
@@ -256,7 +270,11 @@ export const products: Product[] = [
     price: 90,
     comparePrice: 110,
     unit: "porción individual",
-    images: ["/images/cat-postres.jpg", "/images/cheesecake.jpg", "/images/hero.jpg"],
+    images: [
+      "/images/cat-postres.jpg",
+      "/images/cheesecake.jpg",
+      "/images/hero.jpg",
+    ],
     occasions: ["compartir", "celebracion"],
   },
   {
@@ -314,7 +332,11 @@ export const products: Product[] = [
     price: 420,
     comparePrice: 480,
     unit: "para 2 personas",
-    images: ["/images/cand-breakfast.jpg", "/images/story.jpg", "/images/cat-arreglos.jpg"],
+    images: [
+      "/images/cand-breakfast.jpg",
+      "/images/story.jpg",
+      "/images/cat-arreglos.jpg",
+    ],
     occasions: ["regalo", "desayuno", "celebracion"],
   },
   {
@@ -322,8 +344,7 @@ export const products: Product[] = [
     slug: "caja-de-macarons",
     name: "Caja de macarons",
     category: "arreglos",
-    description:
-      "Doce macarons de temporada en caja de regalo con listón.",
+    description: "Doce macarons de temporada en caja de regalo con listón.",
     detail:
       "Doce macarons de almendra con rellenos de temporada: frambuesa, pistacho, chocolate y vainilla. Se presentan en caja de regalo con listón de algodón.",
     includes: [
@@ -340,7 +361,11 @@ export const products: Product[] = [
     price: 360,
     comparePrice: 400,
     unit: "12 piezas",
-    images: ["/images/cand-macarons.jpg", "/images/cat-arreglos.jpg", "/images/cand-breakfast.jpg"],
+    images: [
+      "/images/cand-macarons.jpg",
+      "/images/cat-arreglos.jpg",
+      "/images/cand-breakfast.jpg",
+    ],
     occasions: ["regalo", "celebracion"],
   },
 ];

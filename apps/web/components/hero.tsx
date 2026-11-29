@@ -31,8 +31,7 @@ export function Hero() {
             className="rise mt-6 max-w-[12ch] text-balance font-display text-[clamp(2.9rem,6.4vw,5.4rem)] font-medium leading-[0.98] tracking-[-0.035em]"
             style={{ animationDelay: "120ms" }}
           >
-            Cocina honesta, postres con{" "}
-            <em className="text-clay">memoria</em>.
+            Cocina honesta, postres con <em className="text-clay">memoria</em>.
           </h1>
 
           <p

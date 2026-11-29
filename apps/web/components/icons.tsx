@@ -123,7 +123,13 @@ export function SearchIcon({ className }: IconProps) {
       width="20"
       height="20"
     >
-      <circle cx="8.75" cy="8.75" r="5.25" stroke="currentColor" strokeWidth="1.4" />
+      <circle
+        cx="8.75"
+        cy="8.75"
+        r="5.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
       <path
         d="m12.75 12.75 3.75 3.75"
         stroke="currentColor"
@@ -228,7 +234,13 @@ export function ClockIcon({ className }: IconProps) {
       width="20"
       height="20"
     >
-      <circle cx="10" cy="10" r="6.75" stroke="currentColor" strokeWidth="1.3" />
+      <circle
+        cx="10"
+        cy="10"
+        r="6.75"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
       <path
         d="M10 6.2V10l2.6 1.7"
         stroke="currentColor"
@@ -256,8 +268,20 @@ export function TruckIcon({ className }: IconProps) {
         strokeLinejoin="round"
         strokeWidth="1.3"
       />
-      <circle cx="5.75" cy="14.75" r="1.4" stroke="currentColor" strokeWidth="1.3" />
-      <circle cx="14" cy="14.75" r="1.4" stroke="currentColor" strokeWidth="1.3" />
+      <circle
+        cx="5.75"
+        cy="14.75"
+        r="1.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <circle
+        cx="14"
+        cy="14.75"
+        r="1.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
     </svg>
   );
 }
@@ -278,7 +302,13 @@ export function PinIcon({ className }: IconProps) {
         strokeLinejoin="round"
         strokeWidth="1.3"
       />
-      <circle cx="10" cy="8.5" r="1.7" stroke="currentColor" strokeWidth="1.3" />
+      <circle
+        cx="10"
+        cy="8.5"
+        r="1.7"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
     </svg>
   );
 }
