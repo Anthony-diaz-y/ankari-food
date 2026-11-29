@@ -116,6 +116,16 @@ describe("loadConfig", () => {
       ).toThrow(/ANKARI_ADMIN_PASSWORD_HASH/);
     });
 
+    it.each([
+      ["no parameters", "$argon2id$not-a-hash"],
+      ["truncated digest", TEST_ADMIN_PASSWORD_HASH.slice(0, -20)],
+      ["missing digest", TEST_ADMIN_PASSWORD_HASH.replace(/\$[^$]+$/, "")],
+    ])("rejects a malformed argon2id hash (%s)", (_case, hash) => {
+      expect(() =>
+        loadConfig({ ...base, ANKARI_ADMIN_PASSWORD_HASH: hash }),
+      ).toThrow(/ANKARI_ADMIN_PASSWORD_HASH/);
+    });
+
     it("rejects an auth secret shorter than 32 characters", () => {
       expect(() =>
         loadConfig({ ...base, ANKARI_AUTH_SECRET: "x".repeat(31) }),

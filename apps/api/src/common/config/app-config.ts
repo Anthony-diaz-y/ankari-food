@@ -41,11 +41,14 @@ const rawSchema = z.object({
     .trim()
     .toLowerCase()
     .pipe(z.email("must be a valid e-mail address")),
+  // Full PHC string (version, parameters, salt, 32-byte digest): a truncated hash
+  // must fail at startup instead of silently rejecting every login.
   ANKARI_ADMIN_PASSWORD_HASH: z
     .string({ error: "is required" })
-    .startsWith(
-      "$argon2id$",
-      "must be an argon2id hash (create it with the hash-password script)",
+    .trim()
+    .regex(
+      /^\$argon2id\$v=19\$m=\d+,t=\d+,p=\d+\$[A-Za-z0-9+/]{11,}\$[A-Za-z0-9+/]{43,}$/,
+      "must be a complete argon2id hash (create it with the hash-password script)",
     ),
   ANKARI_AUTH_SECRET: z
     .string({ error: "is required" })
