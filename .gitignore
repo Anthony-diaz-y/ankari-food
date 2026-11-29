@@ -1,0 +1,13 @@
+# Legacy clones, superseded by apps/web and apps/api (removed in T7)
+/ankari-frontend/
+/ankari-backend/
+
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
