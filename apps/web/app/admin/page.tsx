@@ -4,6 +4,10 @@ import { Notice } from "@/components/admin/field";
 import { listAdminOrders, listAdminProducts } from "@/lib/admin-api";
 import { attempt } from "@/lib/admin-load";
 
+// Admin data must be fresh on every visit: a blocking route instead of a
+// cached or streamed shell (avoids the cacheComponents uncached-data warning).
+export const instant = false;
+
 export default async function AdminHomePage() {
   const [orders, products] = await Promise.all([
     attempt(() => listAdminOrders({ status: "pending", pageSize: 1 })),

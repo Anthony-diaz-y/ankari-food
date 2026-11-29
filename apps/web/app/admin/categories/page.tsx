@@ -7,6 +7,10 @@ import { attempt } from "@/lib/admin-load";
 
 export const metadata: Metadata = { title: "Categorías" };
 
+// Admin data must be fresh on every visit: a blocking route instead of a
+// cached or streamed shell (avoids the cacheComponents uncached-data warning).
+export const instant = false;
+
 export default async function AdminCategoriesPage() {
   const result = await attempt(() => listAdminCategories());
 
