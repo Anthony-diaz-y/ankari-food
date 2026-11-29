@@ -1,0 +1,22 @@
+# Local development database. Credentials match the example ANKARI_DATABASE_URL:
+# postgresql://ankari:ankari@localhost:5432/ankari (local only, never production).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ankari-pg
+    environment:
+      POSTGRES_USER: ankari
+      POSTGRES_PASSWORD: ankari
+      POSTGRES_DB: ankari
+    ports:
+      - "5432:5432"
+    volumes:
+      - ankari-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ankari -d ankari"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ankari-pg-data:

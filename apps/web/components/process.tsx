@@ -9,13 +9,11 @@ const steps = [
   },
   {
     title: "Confirma tu pedido",
-    description:
-      "Acordamos sabor, tamaño, fecha y entrega por WhatsApp.",
+    description: "Acordamos sabor, tamaño, fecha y entrega por WhatsApp.",
   },
   {
     title: "Recibe y comparte",
-    description:
-      "Preparamos todo el mismo día. Tú solo pones la mesa.",
+    description: "Preparamos todo el mismo día. Tú solo pones la mesa.",
   },
 ];
 
@@ -47,10 +45,7 @@ export function Process() {
 
         <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((step, index) => (
-            <li
-              className="relative border-t border-line pt-6"
-              key={step.title}
-            >
+            <li className="relative border-t border-line pt-6" key={step.title}>
               <Reveal delay={index * 90}>
                 <span
                   aria-hidden="true"
@@ -71,9 +66,15 @@ export function Process() {
 
         <p className="mt-12 inline-flex flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-line bg-cream-2 px-5 py-3 text-xs text-cacao-2">
           <span className="font-semibold text-cacao">Pedidos por encargo</span>
-          <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:block" />
+          <span
+            aria-hidden="true"
+            className="hidden h-3 w-px bg-line sm:block"
+          />
           <span>{site.hours}</span>
-          <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:block" />
+          <span
+            aria-hidden="true"
+            className="hidden h-3 w-px bg-line sm:block"
+          />
           <span>{site.delivery}</span>
         </p>
       </div>

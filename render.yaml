@@ -1,0 +1,42 @@
+# Render Blueprint: the Ankari API as a free web service using the monorepo Docker image
+services:
+  - type: web
+    name: ankari-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    # The image CMD applies pending migrations before starting (the free plan has no preDeployCommand)
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Neon direct string (no pooler) ending in ?sslmode=require
+      - key: ANKARI_DATABASE_URL
+        sync: false
+      - key: ANKARI_DATABASE_SSL
+        value: "true"
+      # Vercel domain, for example https://ankari-food.vercel.app
+      - key: ANKARI_CORS_ORIGINS
+        sync: false
+      # Digits only with country code, e.g. 51940343901 (an empty value fails validation)
+      - key: ANKARI_WHATSAPP_NUMBER
+        sync: false
+      - key: ANKARI_ADMIN_EMAIL
+        sync: false
+      # argon2id hash created with: pnpm --filter @ankari/api hash-password
+      - key: ANKARI_ADMIN_PASSWORD_HASH
+        sync: false
+      - key: ANKARI_AUTH_SECRET
+        generateValue: true
+      # Must equal ANKARI_BFF_SECRET on Vercel (at least 32 characters)
+      - key: ANKARI_BFF_SECRET
+        sync: false
+      - key: ANKARI_CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: ANKARI_CLOUDINARY_API_KEY
+        sync: false
+      - key: ANKARI_CLOUDINARY_API_SECRET
+        sync: false

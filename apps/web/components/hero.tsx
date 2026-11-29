@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatPrice, type Product } from "@/lib/catalog";
 import { orderLink, site } from "@/lib/site";
 import { ArrowUpRight, SparkIcon, WhatsappIcon } from "./icons";
 
@@ -9,7 +10,11 @@ const proof = [
   "Entrega local",
 ];
 
-export function Hero() {
+type HeroProps = {
+  featured?: Product;
+};
+
+export function Hero({ featured }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
       <div
@@ -31,8 +36,7 @@ export function Hero() {
             className="rise mt-6 max-w-[12ch] text-balance font-display text-[clamp(2.9rem,6.4vw,5.4rem)] font-medium leading-[0.98] tracking-[-0.035em]"
             style={{ animationDelay: "120ms" }}
           >
-            Cocina honesta, postres con{" "}
-            <em className="text-clay">memoria</em>.
+            Cocina honesta, postres con <em className="text-clay">memoria</em>.
           </h1>
 
           <p
@@ -108,31 +112,33 @@ export function Hero() {
               Pedidos desde 3 h
             </span>
 
-            <figcaption className="absolute -bottom-7 left-1/2 w-[min(20rem,92%)] -translate-x-1/2 rounded-2xl border border-line bg-cream/95 p-4 shadow-[0_18px_36px_-30px_oklch(0.25_0.04_45/0.7)] backdrop-blur-sm sm:-left-5 sm:translate-x-0">
-              <Link
-                className="group flex items-center justify-between gap-4"
-                href="/menu#postres"
-              >
-                <span>
-                  <span className="flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-clay-deep">
-                    <SparkIcon className="h-3 w-3" />
-                    Hoy en el taller
-                  </span>
-                  <span className="mt-1.5 block font-display text-xl leading-tight">
-                    Tarta de frutos rojos
-                  </span>
-                  <span className="mt-0.5 block text-xs text-cacao-3">
-                    Desde S/ 320 · 10 porciones
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cacao/15 text-clay-deep transition-colors duration-200 group-hover:bg-cacao group-hover:text-cream"
+            {featured ? (
+              <figcaption className="absolute -bottom-7 left-1/2 w-[min(20rem,92%)] -translate-x-1/2 rounded-2xl border border-line bg-cream/95 p-4 shadow-[0_18px_36px_-30px_oklch(0.25_0.04_45/0.7)] backdrop-blur-sm sm:-left-5 sm:translate-x-0">
+                <Link
+                  className="group flex items-center justify-between gap-4"
+                  href={`/menu/${featured.slug}`}
                 >
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-              </Link>
-            </figcaption>
+                  <span>
+                    <span className="flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-clay-deep">
+                      <SparkIcon className="h-3 w-3" />
+                      Hoy en el taller
+                    </span>
+                    <span className="mt-1.5 block font-display text-xl leading-tight">
+                      {featured.name}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-cacao-3">
+                      {formatPrice(featured.price)} · {featured.unit}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cacao/15 text-clay-deep transition-colors duration-200 group-hover:bg-cacao group-hover:text-cream"
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              </figcaption>
+            ) : null}
           </figure>
         </div>
       </div>

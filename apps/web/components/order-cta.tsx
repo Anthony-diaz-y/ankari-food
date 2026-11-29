@@ -54,7 +54,10 @@ export function OrderCta() {
               <span className="font-semibold text-cream">Anticipación:</span>{" "}
               {site.leadTime}
             </span>
-            <span aria-hidden="true" className="hidden h-3 w-px bg-cream/25 sm:block" />
+            <span
+              aria-hidden="true"
+              className="hidden h-3 w-px bg-cream/25 sm:block"
+            />
             <span>{site.delivery}</span>
           </div>
         </Reveal>

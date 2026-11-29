@@ -1,98 +1,102 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# @ankari/api
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API of Ankari Food (NestJS 12, TypeORM, PostgreSQL). Serves the catalog, stores order requests ("por encargo": no cart, no online payment; the customer finishes the order on WhatsApp) and exposes the admin API used by the admin panel. Request and response shapes come from `@ankari/contracts`.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Environment
 
-## Description
+Set these variables in the environment or in a local `.env` file (never commit it).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| Variable                   | Default                 | Purpose                                                                         |
+| -------------------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `ANKARI_DATABASE_URL`      | required                | PostgreSQL connection URL                                                       |
+| `ANKARI_DATABASE_SSL`      | `false`                 | `true` for Neon and other managed databases; TLS certificates are then verified |
+| `ANKARI_CORS_ORIGINS`      | `http://localhost:3000` | Comma-separated allowed origins                                                 |
+| `ANKARI_WHATSAPP_NUMBER`   | `51940343901`           | Shop number used in the `wa.me` link (digits only)                              |
+| `ANKARI_ORDERS_RATE_LIMIT` | `5`                     | `POST /api/orders` per IP per minute                                            |
+| `PORT`                     | `3001`                  | HTTP port                                                                       |
 
-## Project setup
+The migration and seed CLIs need **only** `ANKARI_DATABASE_URL` and `ANKARI_DATABASE_SSL`. The admin and upload variables below are required by the API itself, not by the CLIs.
 
-```bash
-$ pnpm install
-```
+When `ANKARI_DATABASE_SSL=true` the connection uses TLS **with certificate verification** (Neon certificates come from a public CA).
 
-## Compile and run the project
+Admin and uploads:
 
-```bash
-# development
-$ pnpm run start
+| Variable                       | Default  | Purpose                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ANKARI_ADMIN_EMAIL`           | required | The single admin's e-mail (compared case-insensitively)                                                                                                                                                                                                                                                |
+| `ANKARI_ADMIN_PASSWORD_HASH`   | required | argon2id hash of the admin password (see below); never the plain password                                                                                                                                                                                                                              |
+| `ANKARI_AUTH_SECRET`           | required | At least 32 random characters; signs session tokens. Changing it logs everyone out                                                                                                                                                                                                                     |
+| `ANKARI_AUTH_TTL_HOURS`        | `8`      | Session length, 1 to 168                                                                                                                                                                                                                                                                               |
+| `ANKARI_LOGIN_RATE_LIMIT`      | `5`      | `POST /api/admin/auth/login` per IP per minute                                                                                                                                                                                                                                                         |
+| `ANKARI_BFF_SECRET`            | unset    | Optional, at least 32 characters. Shared with the web (BFF). When set, the login throttle trusts `x-ankari-client-ip` only together with a matching `x-ankari-bff-key` header; otherwise it keys on the socket IP (behind the BFF that is the Vercel egress IP, so one client could lock everyone out) |
+| `ANKARI_CLOUDINARY_CLOUD_NAME` | unset    | Cloudinary cloud name                                                                                                                                                                                                                                                                                  |
+| `ANKARI_CLOUDINARY_API_KEY`    | unset    | Cloudinary API key                                                                                                                                                                                                                                                                                     |
+| `ANKARI_CLOUDINARY_API_SECRET` | unset    | Cloudinary API secret. The three Cloudinary variables are all-or-none; startup fails otherwise                                                                                                                                                                                                         |
 
-# watch mode
-$ pnpm run start:dev
+Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 
-# production mode
-$ pnpm run start:prod
-```
+### Creating the admin password hash
 
-## Run tests
+The password is read from stdin (at least 12 characters), so it never appears in the command line or shell history arguments:
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+pnpm --filter @ankari/api hash-password
+# type the password, press Enter, then Ctrl+D; copy the printed `$argon2id$...` line
 ```
 
-## Deployment
+Put the line in `ANKARI_ADMIN_PASSWORD_HASH`. In a `.env` file wrap it in single quotes; in a hosting dashboard paste it as is. To change the password, generate a new hash and replace the variable.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Scripts
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Run from the repository root with `pnpm --filter @ankari/api <script>`.
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+- `dev` / `build` / `start`: run with watch, compile, run the compiled build.
+- `migration:run`: apply pending migrations.
+- `seed`: insert the placeholder catalog (idempotent; existing rows are never overwritten).
+- `hash-password`: print the argon2id hash of a password read from stdin.
+- `test`: unit tests plus the always-on throttling and admin HTTP tests (no database); the PostgreSQL suites are skipped.
+- `test:db`: full suite against a real PostgreSQL. Needs `ANKARI_TEST_DATABASE_URL` pointing to a database whose name ends in `_test`; its schema is dropped and recreated.
+- `typecheck`, `lint`.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Endpoints (prefix `/api`)
 
-## Resources
+| Method | Path              | Notes                                                                            |
+| ------ | ----------------- | -------------------------------------------------------------------------------- |
+| GET    | `/health`         | `{ "status": "ok", "database": "ok" }`; 503 if the database is unreachable       |
+| GET    | `/categories`     | Ordered as in the catalog                                                        |
+| GET    | `/occasions`      | Ordered as in the catalog                                                        |
+| GET    | `/products`       | Active products only; optional `?category=comidas\|postres\|arreglos` (else 400) |
+| GET    | `/products/:slug` | 404 if missing or inactive                                                       |
+| POST   | `/orders`         | Creates a `pending` request; 201 `{ id, whatsappUrl }`; throttled (429)          |
 
-Check out a few resources that may come in handy when working with NestJS:
+`POST /orders` validates with `orderRequestInputSchema` (phone normalized to `51XXXXXXXXX`). Every rejection is **400** with `{ "detail": "Validation failed", "errors": { "<field>": ["message"] } }`: invalid fields, an unknown or inactive `productSlug` (error under `productSlug`) and a `desiredDate` earlier than today in America/Lima (error under `desiredDate`). Other errors use `{ "detail": "..." }`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Admin API
 
-## Support
+Everything under `/api/admin` except `POST /api/admin/auth/login` needs `Authorization: Bearer <token>`; otherwise the answer is **401** `{ "detail": "No autorizado" }` (the same for a missing, malformed, tampered, expired or wrong-secret token). There are no cookies: the admin panel calls the API from its server (a BFF) and keeps the token in its own httpOnly cookie, so CORS stays closed to browsers for these routes.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+The token is `<base64url payload>.<base64url HMAC-SHA256>` with the claims `{ sub: "admin", email, iat, exp }`, signed with `ANKARI_AUTH_SECRET`. It is stateless: there is no server-side logout, it simply expires (`ANKARI_AUTH_TTL_HOURS`). Changing `ANKARI_ADMIN_EMAIL` or `ANKARI_AUTH_SECRET` revokes every session.
 
-## Stay in touch
+| Method | Path                           | Notes                                                                                                                     |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/admin/auth/login`            | `{ email, password }` → 200 `{ token, expiresAt, email }`; 401 `Credenciales inválidas` for any mismatch; throttled (429) |
+| GET    | `/admin/auth/me`               | `{ email, expiresAt }` of the current session                                                                             |
+| GET    | `/admin/products`              | Every product, inactive ones included (`isActive`, `createdAt`, `updatedAt`)                                              |
+| GET    | `/admin/products/:id`          | 404 if unknown                                                                                                            |
+| POST   | `/admin/products`              | `productInputSchema` → 201; duplicate slug → 409                                                                          |
+| PUT    | `/admin/products/:id`          | Full replace (omitted optional fields are cleared); 404 / 409 / 400                                                       |
+| DELETE | `/admin/products/:id`          | Deactivates (`is_active = false`), 204, idempotent. Never hard-deletes: order requests reference products                 |
+| POST   | `/admin/products/:id/activate` | 200 with the product                                                                                                      |
+| GET    | `/admin/categories`            | Categories                                                                                                                |
+| PATCH  | `/admin/categories/:id`        | `name`, `description`, `image` (at least one); unknown id → 404                                                           |
+| GET    | `/admin/orders`                | `?page=1&pageSize=20&status=pending` (pageSize ≤ 100) → `{ items, total, page, pageSize }`, newest first                  |
+| PATCH  | `/admin/orders/:id`            | `{ status }` → 200 with the order request; 404 if unknown                                                                 |
+| POST   | `/admin/uploads/signature`     | 200 `{ uploadUrl, apiKey, timestamp, signature, folder }` for a signed direct upload to Cloudinary; 503 if not configured |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Validation errors use the same **400** shape as `POST /orders`. Malformed ids answer 404. Public endpoints never show inactive products.
 
-## License
+Login always runs an argon2 verification (against a fixed dummy hash when the e-mail does not match), so the response time does not reveal whether the e-mail exists.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Image uploads
+
+`POST /admin/uploads/signature` signs `folder=ankari/products` and the current timestamp with the Cloudinary API secret (SHA-1, Cloudinary's documented algorithm). The browser then posts the file, `api_key`, `timestamp`, `signature` and `folder` directly to `uploadUrl`; the secret never leaves the API. The resulting `secure_url` is what goes into a product's `images`.

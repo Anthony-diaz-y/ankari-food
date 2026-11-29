@@ -13,8 +13,7 @@ export function ScrollProgress() {
       const bar = barRef.current;
       if (!bar) return;
 
-      const max =
-        document.documentElement.scrollHeight - window.innerHeight;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress =
         max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
 

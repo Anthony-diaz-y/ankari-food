@@ -2,46 +2,48 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
-  categories,
   occasionName,
-  occasions,
   priceRanges,
-  products,
   sortOptions,
+  type Category,
   type CategoryId,
-  type OccasionId,
-  type PriceRangeId,
+  type Occasion,
+  type Product,
   type SortId,
 } from "@/lib/catalog";
+import {
+  filterAndSortProducts,
+  normalizeText,
+  type CategoryFilter,
+  type OccasionFilter,
+  type PriceFilter,
+} from "@/lib/menu-filters";
 import { orderLink } from "@/lib/site";
 import { ArrowUpRight, CloseIcon, SearchIcon } from "./icons";
 import { FilterSelect } from "./filter-select";
 import { ProductCard } from "./product-card";
 
-type CategoryFilter = "todo" | CategoryId;
-type PriceFilter = "todos" | PriceRangeId;
-type OccasionFilter = "todas" | OccasionId;
-
-const normalize = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es");
-
-const isCategory = (value: string): value is CategoryId =>
-  categories.some((category) => category.id === value);
-
 const isSort = (value: string): value is SortId =>
   sortOptions.some((option) => option.id === value);
 
-export function MenuExplorer() {
+type MenuExplorerProps = {
+  categories: Category[];
+  occasions: Occasion[];
+  products: Product[];
+};
+
+export function MenuExplorer({
+  categories,
+  occasions,
+  products,
+}: MenuExplorerProps) {
   const [category, setCategory] = useState<CategoryFilter>("todo");
   const [price, setPrice] = useState<PriceFilter>("todos");
   const [occasion, setOccasion] = useState<OccasionFilter>("todas");
   const [sort, setSort] = useState<SortId>("recomendados");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const normalizedQuery = normalize(deferredQuery.trim());
+  const normalizedQuery = normalizeText(deferredQuery.trim());
 
   const applyCategory = (next: CategoryFilter) => {
     setCategory(next);
@@ -57,6 +59,8 @@ export function MenuExplorer() {
 
   useEffect(() => {
     let frame = 0;
+    const isCategory = (value: string): value is CategoryId =>
+      categories.some((category) => category.id === value);
 
     const applyHash = () => {
       const hash = window.location.hash.replace("#", "");
@@ -82,49 +86,19 @@ export function MenuExplorer() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", applyHash);
     };
-  }, []);
+  }, [categories]);
 
-  const visibleProducts = useMemo(() => {
-    const range = priceRanges.find((option) => option.id === price);
-
-    const list = products.filter((product) => {
-      if (category !== "todo" && product.category !== category) return false;
-
-      if (range && (product.price < range.min || product.price >= range.max)) {
-        return false;
-      }
-
-      if (occasion !== "todas" && !product.occasions.includes(occasion)) {
-        return false;
-      }
-
-      if (!normalizedQuery) return true;
-
-      return normalize(
-        [
-          product.name,
-          product.description,
-          product.detail,
-          product.unit,
-          category,
-          ...product.occasions.map(occasionName),
-        ].join(" "),
-      ).includes(normalizedQuery);
-    });
-
-    switch (sort) {
-      case "precio-asc":
-        return list.sort((a, b) => a.price - b.price);
-      case "precio-desc":
-        return list.sort((a, b) => b.price - a.price);
-      case "nombre":
-        return list.sort((a, b) => a.name.localeCompare(b.name, "es"));
-      default:
-        return list.sort(
-          (a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)),
-        );
-    }
-  }, [category, normalizedQuery, occasion, price, sort]);
+  const visibleProducts = useMemo(
+    () =>
+      filterAndSortProducts(products, occasions, {
+        category,
+        price,
+        occasion,
+        sort,
+        query: normalizedQuery,
+      }),
+    [category, normalizedQuery, occasion, occasions, price, products, sort],
+  );
 
   const activeChips: { label: string; onRemove: () => void }[] = [];
 
@@ -144,7 +118,7 @@ export function MenuExplorer() {
 
   if (occasion !== "todas") {
     activeChips.push({
-      label: occasionName(occasion),
+      label: occasionName(occasions, occasion),
       onRemove: () => setOccasion("todas"),
     });
   }
@@ -277,9 +251,8 @@ export function MenuExplorer() {
               <FilterChip
                 active={category === item.id}
                 count={
-                  products.filter(
-                    (product) => product.category === item.id,
-                  ).length
+                  products.filter((product) => product.category === item.id)
+                    .length
                 }
                 key={item.id}
                 label={item.name}
@@ -365,8 +338,8 @@ export function MenuExplorer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-[54ch] text-xs leading-relaxed text-cacao-3">
-            Los precios cambian según temporada y tamaño. Cada pedido se confirma
-            por WhatsApp antes de entrar a la cocina.
+            Los precios cambian según temporada y tamaño. Cada pedido se
+            confirma por WhatsApp antes de entrar a la cocina.
           </p>
           <a
             className="btn btn-outline w-full sm:w-auto"

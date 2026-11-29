@@ -65,6 +65,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link className="btn btn-outline hidden sm:inline-flex" href="/admin">
+            Admin
+          </Link>
           <a
             className="btn btn-primary hidden sm:inline-flex"
             href={orderLink}
@@ -137,6 +140,13 @@ export function SiteHeader() {
               <WhatsappIcon className="h-4 w-4" />
               Hacer un pedido
             </a>
+            <Link
+              className="btn btn-outline mt-3 sm:hidden"
+              href="/admin"
+              onClick={() => setOpen(false)}
+            >
+              Admin
+            </Link>
             <p className="mt-5 text-xs leading-relaxed text-cacao-3">
               Anticipación {site.leadTimeShort} · {site.delivery}
             </p>

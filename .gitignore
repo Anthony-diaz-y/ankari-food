@@ -11,3 +11,6 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+# Local AI tool settings
+.commandcode/

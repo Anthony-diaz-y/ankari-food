@@ -45,10 +45,7 @@ export function Testimonials() {
           </figure>
         </Reveal>
 
-        <Reveal
-          className="lg:col-span-6 lg:col-start-7 lg:pl-4"
-          delay={120}
-        >
+        <Reveal className="lg:col-span-6 lg:col-start-7 lg:pl-4" delay={120}>
           {quotes.map((quote) => (
             <figure
               className="border-t border-line py-7 last:pb-0"

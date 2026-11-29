@@ -1,11 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, products } from "@/lib/catalog";
+import type { Category } from "@/lib/catalog";
 import { orderLink } from "@/lib/site";
 import { ArrowUpRight } from "./icons";
 import { Reveal } from "./reveal";
 
-export function MenuInvitation() {
+type MenuInvitationProps = {
+  categories: Category[];
+  productCount: number;
+};
+
+export function MenuInvitation({
+  categories,
+  productCount,
+}: MenuInvitationProps) {
   return (
     <section className="border-t border-line/70" id="menu">
       <div className="wrap py-20 lg:py-28">
@@ -78,7 +86,7 @@ export function MenuInvitation() {
         >
           <div>
             <p className="font-display text-xl">
-              {products.length} piezas disponibles
+              {productCount} piezas disponibles
             </p>
             <p className="mt-1 text-sm text-cacao-3">
               Busca, filtra y arma tu pedido en un solo lugar.
