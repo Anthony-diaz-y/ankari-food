@@ -1,0 +1,8 @@
+ankari-frontend/
+ankari-backend/
+node_modules/
+dist/
+.next/
+coverage/
+pnpm-lock.yaml
+apps/web/AGENTS.md
