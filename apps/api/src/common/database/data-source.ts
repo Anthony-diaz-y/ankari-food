@@ -3,7 +3,7 @@ import { CategoryEntity } from "../../modules/catalog/entities/category.entity";
 import { OccasionEntity } from "../../modules/catalog/entities/occasion.entity";
 import { ProductEntity } from "../../modules/catalog/entities/product.entity";
 import { OrderRequestEntity } from "../../modules/orders/entities/order-request.entity";
-import type { AppConfig } from "../config/app-config";
+import type { DatabaseConfig } from "../config/app-config";
 import { migrations } from "./migrations";
 
 export const entities = [
@@ -14,7 +14,7 @@ export const entities = [
 ];
 
 /** DataSource for CLIs (migrations, seed); Nest builds its own from the same options. */
-export function createDataSource(config: AppConfig): DataSource {
+export function createDataSource(config: DatabaseConfig): DataSource {
   return new DataSource({
     type: "postgres",
     url: config.databaseUrl,

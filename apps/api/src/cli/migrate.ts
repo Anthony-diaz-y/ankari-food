@@ -1,9 +1,9 @@
-import { loadConfig, loadEnvFiles } from "../common/config/app-config";
+import { loadDatabaseConfig, loadEnvFiles } from "../common/config/app-config";
 import { createDataSource } from "../common/database/data-source";
 
 async function main(): Promise<void> {
   loadEnvFiles();
-  const dataSource = createDataSource(loadConfig());
+  const dataSource = createDataSource(loadDatabaseConfig());
   await dataSource.initialize();
   try {
     const applied = await dataSource.runMigrations({ transaction: "all" });

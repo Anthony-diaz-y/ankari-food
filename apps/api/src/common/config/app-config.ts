@@ -106,6 +106,16 @@ export const appConfigSchema = validatedSchema.transform((raw) => ({
 
 export type AppConfig = z.output<typeof appConfigSchema>;
 
+/** Database settings only: what the migration and seed CLIs need. */
+export const databaseConfigSchema = rawSchema
+  .pick({ ANKARI_DATABASE_URL: true, ANKARI_DATABASE_SSL: true })
+  .transform((raw) => ({
+    databaseUrl: raw.ANKARI_DATABASE_URL,
+    databaseSsl: raw.ANKARI_DATABASE_SSL === "true",
+  }));
+
+export type DatabaseConfig = z.output<typeof databaseConfigSchema>;
+
 /** Environment files in priority order: apps/api first, then the repository root. */
 export const ENV_FILE_PATHS: readonly string[] = [".env", "../../.env"];
 
@@ -121,7 +131,20 @@ export function loadEnvFiles(paths: readonly string[] = ENV_FILE_PATHS): void {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const result = appConfigSchema.safeParse(env);
+  return parseEnv(appConfigSchema, env);
+}
+
+export function loadDatabaseConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): DatabaseConfig {
+  return parseEnv(databaseConfigSchema, env);
+}
+
+function parseEnv<T extends z.ZodType>(
+  schema: T,
+  env: NodeJS.ProcessEnv,
+): z.output<T> {
+  const result = schema.safeParse(env);
   if (!result.success) {
     const detail = result.error.issues
       .map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`)

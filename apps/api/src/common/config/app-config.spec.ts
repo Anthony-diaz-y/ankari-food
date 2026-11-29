@@ -4,7 +4,27 @@ import {
   TEST_ADMIN_PASSWORD_HASH,
   TEST_AUTH_SECRET,
 } from "../../../test/admin-fixtures";
-import { loadConfig } from "./app-config";
+import { loadConfig, loadDatabaseConfig } from "./app-config";
+
+describe("loadDatabaseConfig", () => {
+  it("needs only the database settings, so migrations run without admin secrets", () => {
+    expect(
+      loadDatabaseConfig({
+        ANKARI_DATABASE_URL: "postgresql://localhost/ankari",
+        ANKARI_DATABASE_SSL: "true",
+      }),
+    ).toEqual({
+      databaseUrl: "postgresql://localhost/ankari",
+      databaseSsl: true,
+    });
+  });
+
+  it("still requires the database URL", () => {
+    expect(() => loadDatabaseConfig({})).toThrow(
+      /ANKARI_DATABASE_URL: is required/,
+    );
+  });
+});
 
 const base = {
   ANKARI_DATABASE_URL: "postgresql://localhost/ankari",
