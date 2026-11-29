@@ -1,7 +1,9 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { bffLoginHeaders } from "@/lib/bff-headers";
 import {
   adminLoginInputSchema,
   categoryIds,
@@ -51,7 +53,13 @@ export async function loginAction(
   }
 
   try {
-    await saveSession(await adminLogin(parsed.data));
+    const requestHeaders = await headers();
+    const forwarding = bffLoginHeaders(
+      requestHeaders.get("x-forwarded-for"),
+      requestHeaders.get("x-real-ip"),
+      process.env.ANKARI_BFF_SECRET,
+    );
+    await saveSession(await adminLogin(parsed.data, forwarding));
   } catch (error) {
     if (error instanceof AdminApiError) return actionError(error, "login");
     throw error;

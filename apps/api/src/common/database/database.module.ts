@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { APP_CONFIG, type AppConfig } from "../config/app-config";
-import { entities } from "./data-source";
+import { entities, postgresSsl } from "./data-source";
 
 @Module({
   imports: [
@@ -14,7 +14,7 @@ import { entities } from "./data-source";
         synchronize: false,
         migrationsRun: false,
         logging: false,
-        ssl: config.databaseSsl ? { rejectUnauthorized: false } : false,
+        ssl: postgresSsl(config.databaseSsl),
         extra: { max: 10, application_name: "ankari-api" },
         retryAttempts: 3,
         retryDelay: 1_000,

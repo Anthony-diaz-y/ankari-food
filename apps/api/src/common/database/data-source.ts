@@ -13,6 +13,13 @@ export const entities = [
   OrderRequestEntity,
 ];
 
+/** TLS options: verify the server certificate (Neon uses publicly trusted CAs). */
+export function postgresSsl(
+  enabled: boolean,
+): { rejectUnauthorized: true } | false {
+  return enabled ? { rejectUnauthorized: true } : false;
+}
+
 /** DataSource for CLIs (migrations, seed); Nest builds its own from the same options. */
 export function createDataSource(config: DatabaseConfig): DataSource {
   return new DataSource({
@@ -23,7 +30,7 @@ export function createDataSource(config: DatabaseConfig): DataSource {
     synchronize: false,
     migrationsRun: false,
     logging: false,
-    ssl: config.databaseSsl ? { rejectUnauthorized: false } : false,
+    ssl: postgresSsl(config.databaseSsl),
     extra: { max: 10, application_name: "ankari-api" },
   });
 }

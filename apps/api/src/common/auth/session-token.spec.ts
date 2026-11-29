@@ -111,3 +111,48 @@ function signRaw(claims: unknown, secret: string): string {
     .digest("base64url");
   return `${payload}.${signature}`;
 }
+
+describe("session token strict encoding", () => {
+  function forge(claims: Record<string, unknown>): string {
+    const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
+    const mac = createHmac("sha256", SECRET)
+      .update(payload)
+      .digest("base64url");
+    return `${payload}.${mac}`;
+  }
+
+  const valid = () => sign().token;
+
+  it.each([
+    ["padded signature", (t: string) => `${t}=`],
+    ["junk suffix", (t: string) => `${t}!!`],
+    [
+      "standard base64 signature",
+      (t: string) => {
+        const [payload, mac] = t.split(".") as [string, string];
+        const std = Buffer.from(mac, "base64url").toString("base64");
+        return `${payload}.${std === mac ? `${std}+` : std}`;
+      },
+    ],
+  ])("rejects a %s", (_case, mutate) => {
+    expect(verifySession(mutate(valid()), SECRET, NOW)).toBeNull();
+  });
+
+  it("rejects a correctly signed token with a non-integer exp", () => {
+    const iat = Math.floor(NOW / 1000);
+    const token = forge({ sub: "admin", email: "a@b.c", iat, exp: iat + 1.5 });
+    expect(verifySession(token, SECRET, NOW)).toBeNull();
+  });
+
+  it("rejects a correctly signed token with extra claims", () => {
+    const iat = Math.floor(NOW / 1000);
+    const token = forge({
+      sub: "admin",
+      email: "a@b.c",
+      iat,
+      exp: iat + 60,
+      role: "owner",
+    });
+    expect(verifySession(token, SECRET, NOW)).toBeNull();
+  });
+});

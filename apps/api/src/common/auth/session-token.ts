@@ -1,12 +1,15 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-const claimsSchema = z.object({
+const claimsSchema = z.strictObject({
   sub: z.literal("admin"),
   email: z.string().min(1),
   iat: z.number().int(),
   exp: z.number().int(),
 });
+
+/** Unpadded base64url only: one canonical encoding per token. */
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
 
 export type SessionClaims = z.infer<typeof claimsSchema>;
 
@@ -42,12 +45,16 @@ export function verifySession(
     return null;
   }
   const [payload, provided] = parts as [string, string];
-  if (payload.length === 0 || provided.length === 0) {
+  if (!BASE64URL.test(payload) || !BASE64URL.test(provided)) {
     return null;
   }
   const expected = signature(payload, secret);
   const actual = Buffer.from(provided, "base64url");
-  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+  if (
+    actual.toString("base64url") !== provided ||
+    actual.length !== expected.length ||
+    !timingSafeEqual(actual, expected)
+  ) {
     return null;
   }
   try {

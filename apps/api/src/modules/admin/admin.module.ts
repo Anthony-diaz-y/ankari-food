@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { loginTracker } from "../../common/http/client-ip";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AdminAuthGuard } from "../../common/auth/admin-auth.guard";
 import { PASSWORD_VERIFIER, verifyPassword } from "../../common/auth/password";
@@ -27,7 +28,15 @@ import { UploadsService } from "./services/uploads.service";
     ThrottlerModule.forRootAsync({
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) => [
-        { ttl: 60_000, limit: config.loginRateLimit },
+        {
+          ttl: 60_000,
+          limit: config.loginRateLimit,
+          getTracker: (req: Record<string, unknown>) =>
+            loginTracker(
+              req as Parameters<typeof loginTracker>[0],
+              config.bffSecret,
+            ),
+        },
       ],
     }),
   ],

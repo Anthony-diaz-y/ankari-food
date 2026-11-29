@@ -53,6 +53,11 @@ const rawSchema = z.object({
   ANKARI_AUTH_SECRET: z
     .string({ error: "is required" })
     .min(32, "must have at least 32 characters"),
+  // Shared with the Next.js BFF: lets the login throttle trust its forwarded client IP.
+  ANKARI_BFF_SECRET: z
+    .string()
+    .min(32, "must have at least 32 characters")
+    .optional(),
   ANKARI_AUTH_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(8),
   ANKARI_CLOUDINARY_CLOUD_NAME: optionalText,
   ANKARI_CLOUDINARY_API_KEY: optionalText,
@@ -89,6 +94,7 @@ export const appConfigSchema = validatedSchema.transform((raw) => ({
   whatsappNumber: raw.ANKARI_WHATSAPP_NUMBER,
   ordersRateLimit: raw.ANKARI_ORDERS_RATE_LIMIT,
   loginRateLimit: raw.ANKARI_LOGIN_RATE_LIMIT,
+  bffSecret: raw.ANKARI_BFF_SECRET ?? null,
   admin: {
     email: raw.ANKARI_ADMIN_EMAIL,
     passwordHash: raw.ANKARI_ADMIN_PASSWORD_HASH,

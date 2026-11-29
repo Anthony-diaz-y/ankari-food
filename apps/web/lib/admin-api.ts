@@ -86,13 +86,17 @@ type RequestOptions<T> = {
   schema?: Parser<T>;
   /** Login is the only unauthenticated call; a 401 there is a plain error. */
   anonymous?: boolean;
+  extraHeaders?: Record<string, string>;
 };
 
 async function call<T = void>(
   path: string,
   options: RequestOptions<T> = {},
 ): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...options.extraHeaders,
+  };
 
   if (!options.anonymous) {
     const token = await readSessionToken();
@@ -146,10 +150,14 @@ async function call<T = void>(
 
 const enc = encodeURIComponent;
 
-export const adminLogin = (input: AdminLoginInput) =>
+export const adminLogin = (
+  input: AdminLoginInput,
+  extraHeaders: Record<string, string> = {},
+) =>
   call("/admin/auth/login", {
     method: "POST",
     body: input,
+    extraHeaders,
     schema: adminSessionSchema,
     anonymous: true,
   });
