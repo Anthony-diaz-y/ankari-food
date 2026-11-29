@@ -1,3 +1,5 @@
+import { createInterface } from "node:readline";
+import { Writable } from "node:stream";
 import { hashPassword } from "../common/auth/password";
 
 const MIN_LENGTH = 12;
@@ -19,11 +21,29 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** Reads one line from the terminal without echoing it; Enter finishes. */
+function readHiddenLine(prompt: string): Promise<string> {
+  process.stderr.write(prompt);
+  const muted = new Writable({ write: (_chunk, _encoding, done) => done() });
+  const rl = createInterface({
+    input: process.stdin,
+    output: muted,
+    terminal: true,
+  });
+  return new Promise((resolve) => {
+    rl.question("", (answer) => {
+      rl.close();
+      process.stderr.write("\n");
+      resolve(answer);
+    });
+  });
+}
+
 async function main(): Promise<void> {
-  if (process.stdin.isTTY) {
-    console.error("Type the password and press Enter (Ctrl+D to finish):");
-  }
-  console.log(await hashFromInput(await readStdin()));
+  const input = process.stdin.isTTY
+    ? await readHiddenLine("Password (hidden, Enter to finish): ")
+    : await readStdin();
+  console.log(await hashFromInput(input));
 }
 
 // Only run as a CLI, so tests can import hashFromInput.
