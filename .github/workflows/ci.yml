@@ -9,8 +9,24 @@ permissions:
 
 jobs:
   checks:
-    name: Build, typecheck, lint and tests
+    name: Build, typecheck, lint, tests and PostgreSQL
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ankari_ci
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: ankari_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ankari_ci -d ankari_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ANKARI_TEST_DATABASE_URL: postgresql://ankari_ci:ci-${{ github.run_id }}-${{ github.run_attempt }}@localhost:5432/ankari_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -26,3 +42,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+      - run: pnpm --filter @ankari/api test:db
+      - name: Migrations and seed (twice, must be idempotent)
+        env:
+          ANKARI_DATABASE_URL: ${{ env.ANKARI_TEST_DATABASE_URL }}
+        run: |
+          pnpm --filter @ankari/api migration:run
+          pnpm --filter @ankari/api seed
+          pnpm --filter @ankari/api seed
