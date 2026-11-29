@@ -67,23 +67,23 @@ de la tabla.
 
 ### Variables (servicio `ankari-api`)
 
-| Variable                       | Obligatoria | Valor / ejemplo                                                           |
-| ------------------------------ | ----------- | ------------------------------------------------------------------------- |
-| `NODE_ENV`                     | sí          | `production` (lo fija el blueprint)                                       |
-| `ANKARI_DATABASE_URL`          | sí          | Cadena directa de Neon, `postgresql://user:pass@host/db?sslmode=require`  |
-| `ANKARI_DATABASE_SSL`          | sí          | `true` (lo fija el blueprint)                                             |
-| `ANKARI_CORS_ORIGINS`          | sí          | URL(s) de Vercel separadas por coma, ej. `https://ankari-food.vercel.app` |
-| `ANKARI_WHATSAPP_NUMBER`       | sí          | Solo dígitos con código de país, ej. `51940343901`                        |
-| `ANKARI_ADMIN_EMAIL`           | sí          | Correo de la persona administradora                                       |
-| `ANKARI_ADMIN_PASSWORD_HASH`   | sí          | Hash argon2id (paso 3); nunca la contraseña en claro                      |
-| `ANKARI_AUTH_SECRET`           | sí          | Mínimo 32 caracteres aleatorios (lo genera el blueprint)                  |
-| `ANKARI_BFF_SECRET`            | sí          | Mínimo 32 caracteres; **igual** al `ANKARI_BFF_SECRET` de Vercel          |
-| `ANKARI_CLOUDINARY_CLOUD_NAME` | sí          | Cloud name de Cloudinary (las tres variables van juntas o ninguna)        |
-| `ANKARI_CLOUDINARY_API_KEY`    | sí          | API key de Cloudinary                                                     |
-| `ANKARI_CLOUDINARY_API_SECRET` | sí          | API secret de Cloudinary                                                  |
-| `ANKARI_AUTH_TTL_HOURS`        | no          | Duración de la sesión en horas, 1 a 168 (por defecto `8`)                 |
-| `ANKARI_LOGIN_RATE_LIMIT`      | no          | Intentos de login por IP por minuto (por defecto `5`)                     |
-| `ANKARI_ORDERS_RATE_LIMIT`     | no          | Solicitudes de pedido por IP por minuto (por defecto `5`)                 |
+| Variable                       | Obligatoria | Valor / ejemplo                                                                                                                              |
+| ------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                     | sí          | `production` (lo fija el blueprint)                                                                                                          |
+| `ANKARI_DATABASE_URL`          | sí          | Cadena directa de Neon, `postgresql://user:pass@host/db?sslmode=require`                                                                     |
+| `ANKARI_DATABASE_SSL`          | sí          | `true` (lo fija el blueprint)                                                                                                                |
+| `ANKARI_CORS_ORIGINS`          | sí          | URL(s) de Vercel separadas por coma, ej. `https://ankari-food.vercel.app`                                                                    |
+| `ANKARI_WHATSAPP_NUMBER`       | sí          | Solo dígitos con código de país, ej. `51940343901`                                                                                           |
+| `ANKARI_ADMIN_EMAIL`           | sí          | Correo de la persona administradora                                                                                                          |
+| `ANKARI_ADMIN_PASSWORD_HASH`   | sí          | Hash argon2id (paso 3); nunca la contraseña en claro                                                                                         |
+| `ANKARI_AUTH_SECRET`           | sí          | Mínimo 32 caracteres aleatorios (lo genera el blueprint)                                                                                     |
+| `ANKARI_BFF_SECRET`            | recomendado | Mínimo 32 caracteres; **igual** al de Vercel. Sin él, el límite de intentos de login cuenta todos los logins como una sola IP (la de Vercel) |
+| `ANKARI_CLOUDINARY_CLOUD_NAME` | sí          | Cloud name de Cloudinary (las tres variables van juntas o ninguna)                                                                           |
+| `ANKARI_CLOUDINARY_API_KEY`    | sí          | API key de Cloudinary                                                                                                                        |
+| `ANKARI_CLOUDINARY_API_SECRET` | sí          | API secret de Cloudinary                                                                                                                     |
+| `ANKARI_AUTH_TTL_HOURS`        | no          | Duración de la sesión en horas, 1 a 168 (por defecto `8`)                                                                                    |
+| `ANKARI_LOGIN_RATE_LIMIT`      | no          | Intentos de login por IP por minuto (por defecto `5`)                                                                                        |
+| `ANKARI_ORDERS_RATE_LIMIT`     | no          | Solicitudes de pedido por IP por minuto (por defecto `5`)                                                                                    |
 
 Las variables de Cloudinary son opcionales para que la API arranque, pero sin
 ellas el panel no puede subir fotos (solo pegar la URL de una imagen).
@@ -159,7 +159,7 @@ el secreto nunca sale del servidor. Las fotos quedan en la carpeta
    | `NEXT_PUBLIC_API_URL`  | sí          | `https://<servicio>.onrender.com/api` (con `/api`, sin barra final)        |
    | `ANKARI_API_URL`       | sí          | Igual que la anterior; **solo servidor**, la usa el panel `/admin`         |
    | `NEXT_PUBLIC_SITE_URL` | sí          | URL pública del sitio, ej. `https://ankari-food.vercel.app` (SEO, sitemap) |
-   | `ANKARI_BFF_SECRET`    | sí          | **El mismo valor** que en Render (mínimo 32 caracteres), solo servidor     |
+   | `ANKARI_BFF_SECRET`    | recomendado | **El mismo valor** que en Render (mínimo 32 caracteres), solo servidor     |
 
    `NEXT_PUBLIC_*` se incrusta en el build: si la cambiás, hacé redeploy.
 
