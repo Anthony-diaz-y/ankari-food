@@ -8,9 +8,7 @@ export const APP_CONFIG = Symbol("APP_CONFIG");
 const DEFAULT_WHATSAPP_NUMBER = "51940343901";
 
 const rawSchema = z.object({
-  NODE_ENV: z
-    .enum(["development", "test", "production"])
-    .default("development"),
+  NODE_ENV: z.string().min(1).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
   ANKARI_DATABASE_URL: z.string({ error: "is required" }).min(1, "is required"),
   ANKARI_DATABASE_SSL: z.enum(["true", "false"]).default("false"),

@@ -14,6 +14,14 @@ describe("loadConfig", () => {
     expect(config.ordersRateLimit).toBe(5);
   });
 
+  it("accepts any non-empty NODE_ENV, such as staging", () => {
+    const config = loadConfig({
+      NODE_ENV: "staging",
+      ANKARI_DATABASE_URL: "postgresql://localhost/ankari",
+    });
+    expect(config.nodeEnv).toBe("staging");
+  });
+
   it("requires the database URL", () => {
     expect(() => loadConfig({})).toThrow(/ANKARI_DATABASE_URL: is required/);
   });
