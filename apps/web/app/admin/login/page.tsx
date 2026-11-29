@@ -4,6 +4,10 @@ import { Wordmark } from "@/components/wordmark";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
+// Reads searchParams per request; a blocking route avoids the instant-shell
+// warning that cacheComponents raises for URL data outside <Suspense>.
+export const instant = false;
+
 type LoginPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };

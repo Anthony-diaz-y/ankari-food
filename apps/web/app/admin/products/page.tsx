@@ -10,6 +10,10 @@ import { formatPrice } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "Productos" };
 
+// Reads searchParams per request; a blocking route avoids the instant-shell
+// warning that cacheComponents raises for URL data outside <Suspense>.
+export const instant = false;
+
 type ProductsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };

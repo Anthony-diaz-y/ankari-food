@@ -10,6 +10,10 @@ import { attempt } from "@/lib/admin-load";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
+// Reads searchParams per request; a blocking route avoids the instant-shell
+// warning that cacheComponents raises for URL data outside <Suspense>.
+export const instant = false;
+
 const PAGE_SIZE = 20;
 
 type OrdersPageProps = {
